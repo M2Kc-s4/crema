@@ -5,15 +5,21 @@ import { CartItemCard } from "./cart-item"
 import { ErrorFeedback, LoadingFeedback } from "@/shared/ui/feedback"
 import { useCurrentUser } from "@/app/providers/current-user-provider"
 import { Button, Page, Row, Section, Spacer, Text } from "@/shared/ui/layout"
+import { useNavigate } from "react-router-dom"
+import { ROUTES } from "@/app/routes"
 
 
 export function CartPage() {
     const { updateCurrentUser } = useCurrentUser()
+    const navigate = useNavigate()
 
     const { data: cart, error, isLoading } = useQuery(cartApi.getCart, { tags: 'cart' })
 
     const { mutate: placeOrder, isPending: isPlacing } = useMutation(cartApi.placeOrder, {
-        onSuccess: updateCurrentUser,
+        onSuccess() {
+            updateCurrentUser()
+            navigate(ROUTES.track)
+        },
         onError(error) {
             alert(error.message)
         },

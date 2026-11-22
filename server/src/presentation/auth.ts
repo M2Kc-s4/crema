@@ -6,6 +6,7 @@ import { refreshSessionUseCase } from "@/applications/usecases/commands/refresh-
 import { getUserByIdUseCase } from "@/applications/usecases/queries/get-user-by-id";
 import { authMacro } from "./shared";
 import { revokeSessionUseCase } from "@/applications/usecases/commands/revoke-session";
+import { verifySessionUseCase } from "@/applications/usecases/queries/verify-session";
 
 
 export const authRoutes = new Elysia().use(authMacro)
@@ -85,19 +86,25 @@ authRoutes.post('/refresh',
 
 .post('/logout', 
     async ({
-        cookie: { sessionRefresh: sessionToken }
+        cookie: { sessionRefresh },
+        userId
     }) => {
-        if (!sessionToken.value) throw ErrUnauthorized
+        if (!sessionRefresh.value) throw ErrUnauthorized
 
-        sessionToken.remove()
+        const sessionId = await verifySessionUseCase({ refresh: sessionRefresh.value }, signer)
+
+        await revokeSessionUseCase({ userId, sessionId }, txm)
+
+        sessionRefresh.remove()
 
         return {
-            message: "Successful logout"
+            message: "Session closed"
         }
     }, {
         cookie: t.Object({
             sessionRefresh: t.Optional(t.String())
         }),
+        auth: true
     }
 )
 

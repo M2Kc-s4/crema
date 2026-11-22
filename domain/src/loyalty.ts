@@ -26,7 +26,7 @@ export namespace Loyalty {
         const prices = items
             .filter(isCoffee)
             .flatMap(i => Array<number>(i.qty).fill(i.unitPrice))
-            .sort((a, b) => a - b)
+            .toSorted((a, b) => a - b)
 
         const free = freeCups(cupsBefore, prices.length)
 

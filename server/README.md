@@ -1,6 +1,6 @@
 ```mermaid
 erDiagram
-    USERS ||--o{ SESSIONS : "has"
+    USERS ||-- SESSIONS
     USERS ||--o{ CART_ITEMS : "owns"
     USERS ||--o{ ORDERS : "places"
 

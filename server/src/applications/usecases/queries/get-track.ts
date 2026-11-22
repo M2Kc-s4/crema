@@ -8,9 +8,7 @@ type Command = {
     userId: string
 }
 
-export type Track = {
-    order: Order | null
-}
+export type Track = Order
 
 export async function getTrackUseCase(cmd: Command, reader: IReader): Promise<Track> {
     const userId = ID<User>(cmd.userId)
@@ -19,9 +17,7 @@ export async function getTrackUseCase(cmd: Command, reader: IReader): Promise<Tr
     if (!user) throw ErrNotFound
 
     const order = await reader.orders.getOpenedByUser(user)
-    if (!order) return { order: null }
+    if (!order) throw ErrNotFound
 
-    return {
-        order
-    }
+    return order
 }

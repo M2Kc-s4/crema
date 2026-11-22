@@ -4,6 +4,8 @@ import { Order, ORDER_STATUSES, OrderItem, type OrderStatus } from "domain/order
 import { CircleX, Feather } from "lucide-react"
 import { ErrorFeedback, Feedback, LoadingFeedback } from "@/shared/ui/feedback"
 import { Button, Column, Page, Row, Section, Spacer, Step, Text } from "@/shared/ui/layout"
+import { useNavigate } from "react-router-dom"
+import { ROUTES } from "@/app/routes"
 
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -25,24 +27,25 @@ const STATUS_INDEX: Record<OrderStatus, number> = {
 }
 
 export function TrackPage() {
-    const { data: track, error, isLoading } = useQuery(trackApi.getTrack, { tags: 'track' })
+    const navigate = useNavigate()
 
-    const { mutate: pickUp, isPending } = useMutation(trackApi.pickUp, { refetches: 'track' })
+    const { data: order, error, isLoading } = useQuery(trackApi.getTrack)
+
+    const { mutate: pickUp, isPending } = useMutation(trackApi.pickUp, { 
+        onSuccess: () => navigate(ROUTES.catalog)
+    })
 
 
     if (isLoading) return <LoadingFeedback />
     if (error) return <ErrorFeedback message={error.message} />
 
-    if (!track.order) return <Feedback title="У вас нет активных заказов" icon={CircleX} />
-    
-
-    const currentIndex = STATUS_INDEX[track.order.status]
+    const currentIndex = STATUS_INDEX[order.status]
     
 
     return (
         <Page>
             <Text xl>
-                {STATUS_TITLE[track.order.status]}
+                {STATUS_TITLE[order.status]}
             </Text>
 
             <Row>
@@ -58,32 +61,32 @@ export function TrackPage() {
             </Row>
 
             <Section>
-                {track.order.items.map((item, i) =>
+                {order.items.map((item, i) =>
                     <Row key={i} line>
                         <Text>{item.name}</Text>
                         <Text>{item.qty} × {item.unitPrice} ₽</Text>
                     </Row>
                 )}
 
-                {track.order.discount > 0 && 
+                {order.discount > 0 && 
                     <>
                         <Row>
                             <Text>Сумма</Text>
                             <Spacer />
-                            <Text>{Order.subtotal(track.order)} ₽</Text>
+                            <Text>{Order.subtotal(order)} ₽</Text>
                         </Row>
                         <Row>
                             <Text>Скидка</Text>
                             <Spacer />
-                            <Text>−{track.order.discount} ₽</Text>
+                            <Text>−{order.discount} ₽</Text>
                         </Row>
                     </>
                 }
 
                 <Row>
-                    <Text bold>Итого {track.order.total} ₽</Text>
+                    <Text bold>Итого {order.total} ₽</Text>
 
-                    {Order.isIssued(track.order) &&
+                    {Order.isIssued(order) &&
                         <Button loading={isPending} onClick={pickUp}>
                             Забрать заказ
                         </Button>

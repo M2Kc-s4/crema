@@ -28,7 +28,6 @@ function Header() {
                 }
                 {User.isCustomer(user) &&
                     <>
-                        <Button sm onClick={() => navigate(ROUTES.track)}>Текущий заказ</Button>
                         <Button onClick={() => navigate(ROUTES.cart)}>Корзина ({user.cart.length})</Button>
                     </>
                 }
