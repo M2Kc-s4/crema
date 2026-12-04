@@ -1,9 +1,8 @@
 import { useMutation, useQuery } from "@/shared/lib/useQuery"
 import { trackApi } from "./api"
-import { Order, ORDER_STATUSES, OrderItem, type OrderStatus } from "domain/order"
-import { CircleX, Feather } from "lucide-react"
-import { ErrorFeedback, Feedback, LoadingFeedback } from "@/shared/ui/feedback"
-import { Button, Column, Page, Row, Section, Spacer, Step, Text } from "@/shared/ui/layout"
+import { Order, ORDER_STATUSES, type OrderStatus } from "domain/order"
+import { ErrorFeedback, LoadingFeedback } from "@/shared/ui/feedback"
+import { Button, Page, Row, Section, Spacer, Step, Text } from "@/shared/ui/layout"
 import { useNavigate } from "react-router-dom"
 import { ROUTES } from "@/app/routes"
 
@@ -63,7 +62,7 @@ export function TrackPage() {
             <Section>
                 {order.items.map((item, i) =>
                     <Row key={i} line>
-                        <Text>{item.name}</Text>
+                        <Text>{item.name} {Order.optionsLabel(item)}</Text>
                         <Text>{item.qty} × {item.unitPrice} ₽</Text>
                     </Row>
                 )}

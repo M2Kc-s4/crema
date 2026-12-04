@@ -20,7 +20,7 @@ type Form = {
 }
 
 const defaultValues: Form = {
-    qty: NaN,
+    qty: 1,
     options: {}
 }
 
@@ -36,8 +36,8 @@ export function AddToCartDialog({ onClose, product }: AddToCartDialogProps) {
     })
 
 
-    const selected = watch('options')    
-    const totalPrice = Product.calculateTotalPrice(product, selected)
+    const form = watch()
+    const totalPrice = Product.calculateTotalPrice(product, form.options) * (form.qty || 1)
 
     const onSubmit = handleSubmit(d => addToCart({...d, productId: product.id}))
 
@@ -64,7 +64,7 @@ export function AddToCartDialog({ onClose, product }: AddToCartDialogProps) {
                 )}
 
                 <FormField label="Количество:">
-                    <Input {...register('qty')} type="number" required />
+                    <Input {...register('qty')} type="number" required/>
                 </FormField>
 
                 <FormError error={formError} /> 

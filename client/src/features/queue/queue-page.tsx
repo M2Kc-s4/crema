@@ -73,7 +73,7 @@ function QueueCard({ order, onIssue }: QueueCardProps) {
 
             {order.items.map(item => 
                 <Text muted key={item.productId}>
-                    {item.qty} × {item.name}
+                    {item.name} {Order.optionsLabel(item)} × {item.qty} 
                 </Text>
             )}
 

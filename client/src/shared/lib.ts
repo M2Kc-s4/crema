@@ -54,3 +54,23 @@ const twMerge = extendTailwindMerge({
 })
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs))
+
+export const MUTED = "#6b5b52"
+
+export const money = (value: number) => `${value.toLocaleString("ru-RU")} руб.`
+
+
+async function load() {
+    const [{ default: pdfMake }, { default: pdfFonts }] = await Promise.all([
+        import("pdfmake/build/pdfmake"),
+        import("pdfmake/build/vfs_fonts"),
+    ])
+
+    pdfMake.addVirtualFileSystem(pdfFonts)
+
+    return pdfMake
+}
+
+let cached: ReturnType<typeof load> | undefined
+
+export const loadPdfMake = () => cached ??= load()

@@ -26,7 +26,7 @@ export type IngredientConsumption = {
     qty: number
 }
 
-type Stats = {
+export type Stats = {
     ordersCount: number
     revenue: number
     averageCheck: number

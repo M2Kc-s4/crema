@@ -6,8 +6,9 @@ import { useMutation, useQuery } from "@/shared/lib/useQuery"
 import { profileApi } from "./api"
 import { useGuardedCurrentUser } from "@/app/providers/current-user-provider"
 import { ErrorFeedback, LoadingFeedback } from "@/shared/ui/feedback"
-import type { Order, OrderStatus } from "domain/order"
+import { Order, type OrderStatus } from "domain/order"
 import { formatAgo, formatDate } from "@/shared/lib"
+import { downloadOrderReceipt } from "./order-receipt"
 
 
 const ROLE_LABEL: Record<UserRole, string> = {
@@ -95,17 +96,20 @@ type OrderCardProps = {
 }
 
 function OrderCard({ order }: OrderCardProps) {
+    const { mutate: download, isPending } = useMutation(downloadOrderReceipt)
+
     return (
         <Section border>
             <Row>
                 <Text bold>{formatDate(order.createdAt)}</Text>
                 <Spacer />
                 <Text sm muted>{STATUS_LABEL[order.status]}</Text>
+                <Button sm ghost loading={isPending} onClick={() => download(order)}>Чек PDF</Button>
             </Row>
 
             {order.items.map((item, i) => 
                 <Row key={i}>
-                    <Text>{item.name} × {item.qty}</Text>
+                    <Text>{item.name} {Order.optionsLabel(item)} × {item.qty}</Text>
                     <Spacer />
                     <Text muted>{item.unitPrice * item.qty} ₽</Text>
                 </Row>

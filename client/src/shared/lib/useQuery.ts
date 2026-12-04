@@ -88,7 +88,7 @@ type UseQueryOptions = {
 	staleTime?: number
 }
 
-type LoadingState<E> = {
+type LoadingState = {
     data: undefined
     error: undefined
     isLoading: true
@@ -115,7 +115,7 @@ type ErrorState<T, E> = {
     isSuccess: false
 }
 
-type QueryState<T, E> = LoadingState<E> | SuccessState<T> | ErrorState<T, E>
+type QueryState<T, E> = LoadingState | SuccessState<T> | ErrorState<T, E>
 
 type UseQueryResult<T, E> = QueryState<T, E> & { refetch: () => void }
 
@@ -136,7 +136,7 @@ const failure = <T, E>(data: T | undefined, error: E): QueryState<T, E> => ({
 
 
 export function useQuery<T, E>(
-	query: () => Future<T, E>, 
+	query: () => Future<T, E> | Promise<T>, 
 	{ enabled = true, tags = EMPTY_TAGS, deps = EMPTY_DEPS, key, staleTime = 0 }: UseQueryOptions = {}
 ): UseQueryResult<T, E> {
 	const registry = useQueryRegistry()
@@ -164,16 +164,16 @@ export function useQuery<T, E>(
                 : success<T, E>(s.data, true),
         )
 
-		queryRef.current()
-            .tap(data => {
+		void queryRef.current()
+            .then(data => {
                 if (k) { registry.setCached(k, data); registry.release(k) }
                 setState(success<T, E>(data))
             })
-            .tapErr(error => {
+            .catch(error => {
                 if (k) registry.release(k)
                 setState(s => failure<T, E>(s.data, error))
             })
-            .recover()
+
     }, [registry])
 
 	useEffect(() => {
@@ -199,7 +199,7 @@ export function useQuery<T, E>(
 }
 
 
-type FutureFunction<T, E, P extends Array<any>> = (...args: P) => Future<T, E>
+type MutationFunction<T, E, P extends Array<any>> = (...args: P) => Future<T, E> | Promise<T>
 
 
 type UseMutationOptions<T, E, P extends Array<any>> = {
@@ -224,7 +224,7 @@ type MutationState = {
 }
 
 
-export function useMutation<T, E, P extends Array<any>>(mutation: FutureFunction<T, E, P>, params: UseMutationOptions<T, E, P> = {}): UseMutationResult<P> {
+export function useMutation<T, E, P extends Array<any>>(mutation: MutationFunction<T, E, P>, params: UseMutationOptions<T, E, P> = {}): UseMutationResult<P> {
 	const registry = useQueryRegistry()
 	const [state, setState] = useState<MutationState>({
 		isPending: false,
@@ -244,26 +244,26 @@ export function useMutation<T, E, P extends Array<any>>(mutation: FutureFunction
 	const mutate = useCallback((...args: P) => {
 		setState({ isPending: true, isError: false, isSuccess: false })
 
-		void mutationRef.current(...args).tap(data => {
-			if (refetchesRef.current) {
-				const toRefetch = typeof refetchesRef.current === "function"
-					? refetchesRef.current(data, ...args)
-					: refetchesRef.current
-				registry.refetch(
-					typeof toRefetch === 'string'
-						? 	[toRefetch]
-						:   toRefetch
-				) 
-			}
+		void mutationRef.current(...args)
+			.then(data => {
+				if (refetchesRef.current) {
+					const toRefetch = typeof refetchesRef.current === "function"
+						? refetchesRef.current(data, ...args)
+						: refetchesRef.current
+					registry.refetch(
+						typeof toRefetch === 'string'
+							? 	[toRefetch]
+							:   toRefetch
+					) 
+				}
 
-			onSuccessRef.current?.(data)
-			setState({ isPending: false, isError: false, isSuccess: true })
-		})
-		.tapErr(error => {			
-			onErrorRef.current?.(error)
-			setState({ isPending: false, isError: true, isSuccess: false })
-		})
-		.recover()
+				onSuccessRef.current?.(data)
+				setState({ isPending: false, isError: false, isSuccess: true })
+			})
+			.catch(error => {			
+				onErrorRef.current?.(error)
+				setState({ isPending: false, isError: true, isSuccess: false })
+			})
 		
 	}, [registry])
 

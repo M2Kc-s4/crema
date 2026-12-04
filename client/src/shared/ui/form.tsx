@@ -30,12 +30,14 @@ export function FormField({ label, hint, radio, className, children }: FormField
 }
 
 
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+type InputProps = InputHTMLAttributes<HTMLInputElement>
+
+export function Input({ className, ...rest }: InputProps) {
     return (
         <input
         className={cn(
             "w-full rounded-xl border-[1.5px] border-line bg-white px-3 py-2.5 font-normal text-espresso placeholder:text-mauve-500",
-            className,
+            className, 
         )}
         {...rest}
         />

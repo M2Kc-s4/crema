@@ -1,5 +1,5 @@
 import { DomainError } from "./error"
-import type { Mutable } from "./lib"
+import { fromEntries, type Mutable } from "./lib"
 import { Product, type Category, Variant, Option } from "./product"
 import { ID, Name, Price, Quantity, Time } from "./shared"
 import type { CartItem, User } from "./user"
@@ -25,7 +25,8 @@ export type OrderItem = {
     productId: ID<Product>
     name: Name
     category: Category
-    selection: Record<ID<Option>, ID<Variant>>
+    choices: Record<Name, Name>                   
+    selection: Record<ID<Option>, ID<Variant>>    
     unitPrice: Price
     qty: Quantity
 }
@@ -42,10 +43,15 @@ export type Order = {
 }
 
 
-
 export function OrderItem(product: Product, cartItem: CartItem): OrderItem {
     if (product.id !== cartItem.productId) throw ErrProductMismatch
     if (cartItem.qty <= 0) throw ErrInvalidQty
+
+    const choices: Record<Name, Name> = {}
+
+    for (const { option, variant } of Product.resolveSelection(product, cartItem.options)) {
+        choices[option.name] = variant.name
+    }
 
     return {
         productId: product.id,
@@ -53,7 +59,8 @@ export function OrderItem(product: Product, cartItem: CartItem): OrderItem {
         category: product.category,
         selection: { ...cartItem.options },
         unitPrice: Product.calculateTotalPrice(product, cartItem.options),
-        qty: cartItem.qty
+        qty: cartItem.qty,
+        choices
     }
 }
 
@@ -113,8 +120,7 @@ export namespace Order {
         return order.total + order.discount
     }
 
-    export function optionsLabel(item: OrderItem, product: Product): string {
-        const opts = Product.resolveSelection(product, item.selection)
-        return opts.map(o => o.variant.name).join(", ")
+    export function optionsLabel(item: OrderItem): string {
+        return Object.values(item.choices).join(", ")
     }
 }
